@@ -28,40 +28,45 @@ def transpose_temperament(freqs, offset):
 
 
 class Interval:
-    def __init__(self, semi, ratio, weight, name, bold = False, septimal = False):
+    F_NAT = 0
+    F_SEP = 1
+    F_UND = 2
+    F_OTH = 3
+
+    def __init__(self, semi, ratio, weight, name, bold = False, familly = F_NAT):
         self.semi = semi
         self.ratio = ratio
         self.name = name
         self.bold = bold
         self.weight = weight
-        self.septimal = septimal
+        self.familly = familly
 
 JUST_INTONATION = [
-    Interval(1,  16/15, 0, "half tone"),
-    Interval(1,  15/14, 1, "septimal half tone", septimal=True),
-    Interval(1,  22/21, 1, "22 21", septimal=True),
-    Interval(1,  45/44, 1, "45 44", septimal=True),
-    Interval(2,  12/11, 1, "neutral tone", septimal=True),
-    Interval(2,  9/8,   1, "whole tone"),
-    Interval(2,  8/7,   1, "septimal whole tone", septimal=True),
-    Interval(3,  7/6,   2, "septimal minor third", septimal=True),
-    Interval(3,  6/5,   2, "minor third"),
-    Interval(3,  11/9,  0, "neutral third", septimal=True),
-    Interval(4,  5/4,   3, "major third", bold=True),
-    Interval(5,  21/16, 3, "septimal fourth", septimal=True),
-    Interval(5,  4/3,   3, "perfect fourth"),
-    Interval(6,  7/5,   0, "septimal triton", septimal=True),
-    Interval(6,  45/32, 0, "diminished fifth"),
-    Interval(7,  10/7,  3, "septimal fifth", septimal=True),
-    Interval(7,  3/2,   3, "perfect fifth", bold=True),
-   # Interval(8,  3/2,   3, "fifth as minor sixth"),
-    Interval(8,  8/5,   3, "minor sixth"),
-    Interval(9,  5/3,   2, "major sixth"),
-    Interval(9,  12/7,  2, "septimal sixth", septimal=True),
-    Interval(9,  7/4,   2, "H seventh as M sixth", septimal=True),
-    Interval(10, 7/4,   2, "minor seventh (harm.)", septimal=True),
-    Interval(10, 16/9,  1, "minor seventh (pyth.)"),
-    Interval(11, 15/8,  1, "major seventh"),
+    Interval(1,  16/15, 0, "half tone",             familly=Interval.F_NAT),
+    Interval(1,  15/14, 1, "septimal half tone",    familly=Interval.F_SEP),
+    Interval(1,  22/21, 1, "22 21",                 familly=Interval.F_UND),
+    Interval(1,  45/44, 1, "45 44",                 familly=Interval.F_UND),
+    Interval(2,  12/11, 1, "neutral tone",          familly=Interval.F_UND),
+    Interval(2,  9/8,   1, "whole tone",            familly=Interval.F_NAT),
+    Interval(2,  8/7,   1, "septimal whole tone",   familly=Interval.F_SEP),
+    Interval(3,  7/6,   2, "septimal minor third",  familly=Interval.F_SEP),
+    Interval(3,  6/5,   2, "minor third",           familly=Interval.F_NAT),
+    Interval(3,  11/9,  0, "neutral third",         familly=Interval.F_UND),
+    Interval(4,  5/4,   3, "major third",           familly=Interval.F_NAT, bold=True),
+    Interval(5,  21/16, 3, "septimal fourth",       familly=Interval.F_SEP),
+    Interval(5,  4/3,   3, "perfect fourth",        familly=Interval.F_NAT),
+    Interval(6,  7/5,   0, "septimal triton",       familly=Interval.F_SEP),
+    Interval(6,  45/32, 0, "diminished fifth",      familly=Interval.F_NAT),
+    Interval(7,  10/7,  3, "septimal fifth",        familly=Interval.F_SEP),
+    Interval(7,  3/2,   3, "perfect fifth",         familly=Interval.F_NAT, bold=True),
+    Interval(7,  32/21, 0, "superfifth",            familly=Interval.F_SEP),
+    Interval(8,  8/5,   3, "minor sixth",           familly=Interval.F_NAT),
+    Interval(9,  5/3,   2, "major sixth",           familly=Interval.F_NAT),
+    Interval(9,  12/7,  2, "septimal sixth",        familly=Interval.F_SEP),
+    Interval(9,  7/4,   2, "H seventh as M sixth",  familly=Interval.F_SEP),
+    Interval(10, 7/4,   2, "minor seventh (harm.)", familly=Interval.F_SEP),
+    Interval(10, 16/9,  1, "minor seventh (pyth.)", familly=Interval.F_NAT),
+    Interval(11, 15/8,  1, "major seventh",         familly=Interval.F_NAT),
 ]
 
 NAMES = [
@@ -162,8 +167,10 @@ def make_table(name, freqs):
         bg = ""
         if interval.bold:
             bg = "\033[48;2;40;40;40m"
-        elif interval.septimal:
+        elif interval.familly == Interval.F_SEP:
             bg = "\033[48;2;30;30;45m"
+        elif interval.familly == Interval.F_UND:
+            bg = "\033[48;2;0;45;45m"
 
         table += f"\n{bg}{interval.name:<25}"
         for j in range(12):
@@ -210,7 +217,7 @@ def make_table_raw(name, freqs):
         table += f"{cents[i]:<8.3f}"
 
     for interval in JUST_INTONATION:
-        if interval.septimal:
+        if interval.familly != Interval.F_NAT:
             continue
 
         bg = ""
@@ -375,6 +382,6 @@ def mkt_minor_third_reflective():
 make_table("equal temperament", EQUAL_TEMPERAMENT)
 make_table("1/4 Comma meantone", mkt_meantone_1_4_comma())
 # make_table("septimal reflective I", mkt_septimal_reflective())
-make_table("septimal reflective II", mkt_septimal_reflective2())
+# make_table("septimal reflective II", mkt_septimal_reflective2())
 make_table_raw("septimal reflective II", mkt_septimal_reflective2())
 # make_table("minor third reflective", mkt_minor_third_reflective())
